@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>부산광역시 장애인 바우처 신청 통합안내</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans KR & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        busan: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        mint: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 글자 크기 확대 모드 지원 */
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+        html.large-text {
+            font-size: 19px;
+        }
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            word-break: keep-all;
+        }
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* 모달 애니메이션 */
+        .modal-enter {
+            animation: modalFadeIn 0.2s ease-out forwards;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.96) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-busan-200 selection:text-busan-900">
+
+    <!-- 상단 내비게이션 / 헤더 -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- 로고 및 타이틀 -->
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="resetAllFilters()">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-busan-600 to-mint-500 flex items-center justify-center text-white shadow-md shrink-0">
+                    <i data-lucide="heart-handshake" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-busan-100 text-busan-800">부산광역시 통합안내</span>
+                    </div>
+                    <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                        장애인 바우처 한눈에 찾기
+                    </h1>
+                </div>
+            </div>
+
+            <!-- 접근성 및 주요 액션 버튼 -->
+            <div class="flex items-center gap-2">
+                <!-- 글자 크기 토글 -->
+                <button id="fontToggleBtn" onclick="toggleFontSize()" aria-label="글자 크기 변경"
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-sm transition focus:outline-none focus:ring-2 focus:ring-busan-500">
+                    <i data-lucide="type" class="w-4 h-4 text-busan-600"></i>
+                    <span id="fontToggleLabel">글자 크게</span>
+                </button>
+
+                <!-- 나에게 맞는 바우처 진단 버튼 -->
+                <button onclick="openFinderModal()"
+                    class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-busan-600 to-mint-600 hover:from-busan-700 hover:to-mint-700 text-white font-bold text-sm shadow-sm transition transform active:scale-95 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-busan-500">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>맞춤 바우처 찾기</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 히어로 배너 & 통합 검색 영역 -->
+    <section class="bg-gradient-to-b from-busan-50 via-mint-50/40 to-slate-50 pt-6 pb-8 px-4 sm:px-6 border-b border-slate-200/80">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-6">
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mb-2 leading-snug">
+                    부산시민을 위한 <span class="text-busan-700 underline decoration-mint-400 decoration-4 underline-offset-4">17종 장애인 바우처</span>
+                </h2>
+                <p class="text-slate-600 text-sm sm:text-base">
+                    대상자별 이용 자격, 지원 한도, 신청 방법과 부산 전 구·군 이용 여부를 쉽고 빠르게 검색해 보세요.
+                </p>
+            </div>
+
+            <!-- 검색창 -->
+            <div class="max-w-3xl mx-auto relative mb-5">
+                <div class="relative flex items-center">
+                    <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-4 pointer-events-none"></i>
+                    <input type="text" id="searchInput" oninput="applyFilters()"
+                        placeholder="바우처 이름, 장애유형(예: 발달, 지체, 시각), 지원내용 검색..."
+                        class="w-full pl-12 pr-12 py-4 rounded-2xl bg-white border-2 border-busan-200 focus:border-busan-600 focus:ring-4 focus:ring-busan-100 text-slate-900 placeholder-slate-400 font-medium shadow-sm transition outline-none text-base">
+                    <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-4 p-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600" aria-label="검색어 지우기">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 빠른 맞춤 추천 유도 배너 -->
+            <div class="max-w-3xl mx-auto bg-white rounded-2xl p-4 border border-busan-100 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="flex items-center gap-3 text-left">
+                    <div class="w-10 h-10 rounded-full bg-mint-100 text-mint-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="compass" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-slate-800 text-sm sm:text-base">어떤 바우처를 신청할 수 있을지 헷갈리시나요?</p>
+                        <p class="text-xs sm:text-sm text-slate-500">연령, 장애유형, 소득조건 3가지만 선택하면 딱 맞는 바우처를 골라드려요.</p>
+                    </div>
+                </div>
+                <button onclick="openFinderModal()" class="w-full sm:w-auto shrink-0 px-4 py-2.5 rounded-xl bg-busan-50 hover:bg-busan-100 text-busan-700 font-bold text-sm border border-busan-200 transition flex items-center justify-center gap-1.5">
+                    <span>30초 간편 진단하기</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 필터 컨트롤 영역 -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+        
+        <!-- 맞춤 진단 결과 알림 바 (활성화 시 표시) -->
+        <div id="diagnosticBanner" class="hidden mb-6 bg-gradient-to-r from-busan-700 to-mint-700 text-white rounded-2xl p-4 sm:p-5 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+                <div class="p-2 bg-white/20 rounded-xl shrink-0 mt-0.5">
+                    <i data-lucide="check-circle-2" class="w-6 h-6 text-mint-200"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-extrabold text-base sm:text-lg">맞춤 바우처 추천 결과</span>
+                        <span id="diagnosticTags" class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full font-medium"></span>
+                    </div>
+                    <p class="text-sm text-busan-100 mt-1">선택하신 조건에 신청 가능성이 높은 바우처 목록입니다. 세부 기준은 상세보기를 꼭 확인하세요.</p>
+                </div>
+            </div>
+            <button onclick="clearDiagnostic()" class="shrink-0 px-3.5 py-2 rounded-xl bg-white text-busan-800 hover:bg-busan-50 font-bold text-sm shadow-sm transition">
+                전체 목록으로 돌아가기
+            </button>
+        </div>
+
+        <!-- 다중 필터 탭 -->
+        <div id="standardFilters" class="space-y-4 mb-6">
+            <!-- 1. 구분(카테고리) 필터 -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider w-24 shrink-0">사업 구분</span>
+                <div class="flex flex-wrap gap-2" id="categoryFilterGroup">
+                    <button data-cat="all" onclick="setCategoryFilter('all')" class="cat-btn active px-3.5 py-2 rounded-xl text-sm font-bold bg-busan-700 text-white shadow-sm transition">
+                        전체 (17)
+                    </button>
+                    <button data-cat="전자바우처" onclick="setCategoryFilter('전자바우처')" class="cat-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+                        사회서비스 전자바우처
+                    </button>
+                    <button data-cat="타부처·지자체" onclick="setCategoryFilter('타부처·지자체')" class="cat-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+                        타부처·지자체
+                    </button>
+                    <button data-cat="체육·교육·기타" onclick="setCategoryFilter('체육·교육·기타')" class="cat-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+                        체육·교육·기타
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. 생애주기 / 대상 특성 필터 -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider w-24 shrink-0">대상·조건</span>
+                <div class="flex flex-wrap gap-2" id="targetFilterGroup">
+                    <button data-target="all" onclick="setTargetFilter('all')" class="target-btn active px-3.5 py-1.5 rounded-xl text-sm font-bold bg-mint-600 text-white shadow-sm transition">
+                        전체 대상
+                    </button>
+                    <button data-target="아동·청소년" onclick="setTargetFilter('아동·청소년')" class="target-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+                        👶 아동·청소년
+                    </button>
+                    <button data-target="성인" onclick="setTargetFilter('성인')" class="target-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+                        🧑 성인 (만 18세↑)
+                    </button>
+                    <button data-target="부모·가족" onclick="setTargetFilter('부모·가족')" class="target-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+                        👨‍👩‍👧 부모·가족·세대
+                    </button>
+                    <button data-target="소득무관" onclick="setTargetFilter('소득무관')" class="target-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+                        ✨ 소득 무관
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 결과 카운트 및 초기화 -->
+        <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-200">
+            <p class="text-sm sm:text-base font-bold text-slate-700">
+                검색된 바우처 <span id="resultCount" class="text-busan-700 text-lg font-black">17</span>건
+            </p>
+            <button onclick="resetAllFilters()" class="text-xs sm:text-sm font-semibold text-slate-500 hover:text-busan-700 flex items-center gap-1 transition">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>필터 초기화</span>
+            </button>
+        </div>
+
+        <!-- 바우처 카드 그리드 -->
+        <div id="voucherGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- JS로 카드 렌더링 -->
+        </div>
+
+        <!-- 검색 결과 없음 안내 -->
+        <div id="emptyState" class="hidden py-16 text-center bg-white rounded-3xl border border-slate-200 shadow-sm my-4">
+            <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="search-x" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800 mb-1">조건에 맞는 바우처가 없습니다</h3>
+            <p class="text-sm text-slate-500 mb-5">검색어를 변경하거나 필터 조건을 초기화해 보세요.</p>
+            <button onclick="resetAllFilters()" class="px-5 py-2.5 rounded-xl bg-busan-600 hover:bg-busan-700 text-white font-bold text-sm transition">
+                전체 17개 바우처 보기
+            </button>
+        </div>
+
+        <!-- 하단 필수 확인 안내 배너 -->
+        <section class="mt-12 space-y-4" aria-label="신청 전 필수 확인 안내">
+            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+                <div class="flex items-start gap-3">
+                    <div class="p-2 bg-amber-100 text-amber-700 rounded-xl shrink-0 mt-0.5">
+                        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                    </div>
+                    <div class="space-y-3 text-sm sm:text-base text-slate-800">
+                        <h3 class="font-extrabold text-amber-900 text-base sm:text-lg">※ 신청 전 필수 확인 안내</h3>
+                        
+                        <div class="bg-white/80 rounded-xl p-3.5 border border-amber-200/70">
+                            <p class="font-bold text-amber-900 mb-1">① 중복 수급 제한 안내</p>
+                            <p class="text-slate-700 leading-relaxed text-sm">
+                                <strong>장애인활동지원, 발달장애인 주간활동서비스, 노인장기요양급여, 장애아가족 양육지원</strong> 등은 서비스 성격이 유사하여 동시 이용이 제한되거나 급여 시간이 차감될 수 있습니다.
+                            </p>
+                        </div>
+
+                        <div class="bg-white/80 rounded-xl p-3.5 border border-busan-200/70">
+                            <p class="font-bold text-busan-900 mb-1">② 부산 지역 특화 안내</p>
+                            <p class="text-slate-700 leading-relaxed text-sm">
+                                부산광역시 거주 등록장애인은 위 <strong>17개 바우처 모두 신청 가능</strong>합니다. 단, 지자체 예산 사업(발달장애인 부모상담지원 등)은 구·군별 모집 일정 및 잔여 예산에 따라 접수 시기가 달라질 수 있으므로 방문 전 관할 <strong>읍·면·동 행정복지센터</strong> 또는 <strong>부산시 콜센터(051-120)</strong>로 확인하시기 바랍니다.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 통합 상담 창구 빠른 연결 카드 -->
+            <div class="bg-slate-800 text-white rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-mint-400">통합 상담 및 온라인 신청</span>
+                    <h4 class="text-lg font-bold mt-0.5">거주지 읍·면·동 행정복지센터 / 복지로 / 보건복지상담센터</h4>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                    <a href="tel:129" class="flex-1 sm:flex-initial justify-center flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-mint-600 hover:bg-mint-500 text-white font-bold text-sm transition">
+                        <i data-lucide="phone-call" class="w-4 h-4"></i>
+                        <span>보건복지 129</span>
+                    </a>
+                    <a href="tel:051-120" class="flex-1 sm:flex-initial justify-center flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-busan-600 hover:bg-busan-500 text-white font-bold text-sm transition">
+                        <i data-lucide="phone-call" class="w-4 h-4"></i>
+                        <span>부산시 051-120</span>
+                    </a>
+                    <a href="https://www.bokjiro.go.kr" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto justify-center flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-bold text-sm transition">
+                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                        <span>복지로 바로가기</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="bg-slate-100 border-t border-slate-200 py-6 px-4 text-center text-xs text-slate-500">
+        <div class="max-w-6xl mx-auto">
+            <p class="font-semibold text-slate-600 mb-1">장애인 바우처 신청 통합안내표 (부산광역시 이용 기준)</p>
+            <p>본 안내는 소비자 이해를 돕기 위한 통합 정보 제공용이며, 실제 선정 여부 및 지원 한도는 각 기관의 자격 심사 결과에 따라 달라질 수 있습니다.</p>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- 1. 바우처 상세 보기 모달 -->
+    <!-- ========================================== -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden modal-enter my-auto border border-slate-200">
+            <!-- 모달 헤더 -->
+            <div class="bg-gradient-to-r from-busan-700 to-busan-800 px-6 py-5 text-white flex items-start justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-1.5 flex-wrap">
+                        <span id="modalCategory" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/20 text-white">구분</span>
+                        <span id="modalBusanBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-mint-500 text-white flex items-center gap-1">
+                            <i data-lucide="map-pin" class="w-3 h-3"></i> 부산 이용 가능
+                        </span>
+                    </div>
+                    <h3 id="modalTitle" class="text-xl sm:text-2xl font-black tracking-tight">바우처 이름</h3>
+                </div>
+                <button onclick="closeDetailModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition" aria-label="창 닫기">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- 모달 본문 -->
+            <div class="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+                <!-- 핵심 지원내용 하이라이트 -->
+                <div class="bg-busan-50 border border-busan-200 rounded-2xl p-4">
+                    <span class="text-xs font-bold text-busan-700 block mb-1">핵심 지원내용 및 한도</span>
+                    <p id="modalSupport" class="text-lg font-extrabold text-busan-900">지원내용</p>
+                </div>
+
+                <!-- 상세 정보 테이블 리스트 -->
+                <div class="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden bg-white">
+                    <div class="p-4 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
+                        <span class="text-xs font-bold text-slate-500 w-28 shrink-0">실제 이용자</span>
+                        <span id="modalUser" class="text-sm sm:text-base font-bold text-slate-800">본인</span>
+                    </div>
+                    <div class="p-4 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 bg-slate-50/50">
+                        <span class="text-xs font-bold text-slate-500 w-28 shrink-0">연령 조건</span>
+                        <span id="modalAge" class="text-sm sm:text-base font-medium text-slate-800">연령</span>
+                    </div>
+                    <div class="p-4 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
+                        <span class="text-xs font-bold text-slate-500 w-28 shrink-0">장애 유형·기준</span>
+                        <span id="modalDisability" class="text-sm sm:text-base font-medium text-slate-800">장애기준</span>
+                    </div>
+                    <div class="p-4 flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-4 bg-slate-50/50">
+                        <span class="text-xs font-bold text-slate-500 w-28 shrink-0 mt-0.5">소득·기타 조건</span>
+                        <span id="modalIncome" class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed">소득조건</span>
+                    </div>
+                    <div class="p-4 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
+                        <span class="text-xs font-bold text-slate-500 w-28 shrink-0">신청 방법</span>
+                        <span id="modalMethod" class="text-sm sm:text-base font-bold text-mint-700">방문, 복지로</span>
+                    </div>
+                    <div class="p-4 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 bg-slate-50/50">
+                        <span class="text-xs font-bold text-slate-500 w-28 shrink-0">부산 이용 여부</span>
+                        <span id="modalBusanDetail" class="text-sm sm:text-base font-bold text-busan-700">가능 (전 구·군)</span>
+                    </div>
+                    <div class="p-4 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
+                        <span class="text-xs font-bold text-slate-500 w-28 shrink-0">담당 문의처</span>
+                        <span id="modalAgency" class="text-sm sm:text-base font-medium text-slate-800">기관명</span>
+                    </div>
+                </div>
+
+                <!-- 전화 및 홈페이지 액션 버튼 영역 -->
+                <div class="pt-2 space-y-3">
+                    <p class="text-xs font-bold text-slate-500">바로 상담 전화 및 공식 홈페이지 이동</p>
+                    <div id="modalActionLinks" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <!-- JS로 전화/링크 버튼 생성 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 모달 푸터 -->
+            <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-end">
+                <button onclick="closeDetailModal()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition">
+                    확인 및 닫기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. 나에게 맞는 바우처 간편 찾기(진단) 모달 -->
+    <!-- ========================================== -->
+    <div id="finderModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="finderTitle">
+        <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl overflow-hidden modal-enter my-auto border border-slate-200">
+            <!-- 헤더 -->
+            <div class="bg-gradient-to-r from-busan-600 to-mint-600 px-6 py-5 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="sparkles" class="w-6 h-6"></i>
+                    <div>
+                        <h3 id="finderTitle" class="text-xl font-black">나에게 맞는 바우처 간편 찾기</h3>
+                        <p class="text-xs text-busan-100">해당하는 항목을 선택하시면 추천 바우처를 찾아드립니다.</p>
+                    </div>
+                </div>
+                <button onclick="closeFinderModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition" aria-label="창 닫기">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- 선택 폼 -->
+            <div class="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+                <!-- 질문 1: 연령대 -->
+                <div>
+                    <label class="block text-sm font-extrabold text-slate-800 mb-2.5">
+                        1. 이용 대상자의 연령대는 어떻게 되나요?
+                    </label>
+                    <div class="grid grid-cols-2 gap-2.5" id="finderAgeGroup">
+                        <button type="button" data-val="child" onclick="selectFinderOption('age', 'child', this)" class="finder-opt-age p-3 rounded-xl border-2 border-slate-200 text-left hover:border-busan-400 transition">
+                            <span class="block font-bold text-sm text-slate-800">아동 (만 12세 이하)</span>
+                            <span class="text-xs text-slate-500">영유아 및 초등학생</span>
+                        </button>
+                        <button type="button" data-val="youth" onclick="selectFinderOption('age', 'youth', this)" class="finder-opt-age p-3 rounded-xl border-2 border-slate-200 text-left hover:border-busan-400 transition">
+                            <span class="block font-bold text-sm text-slate-800">청소년 (만 13~18세)</span>
+                            <span class="text-xs text-slate-500">중·고등학생 및 학교 밖</span>
+                        </button>
+                        <button type="button" data-val="adult" onclick="selectFinderOption('age', 'adult', this)" class="finder-opt-age p-3 rounded-xl border-2 border-busan-600 bg-busan-50 text-left transition">
+                            <span class="block font-bold text-sm text-busan-900">성인 (만 19~64세)</span>
+                            <span class="text-xs text-busan-700">청년 및 중장년층</span>
+                        </button>
+                        <button type="button" data-val="senior" onclick="selectFinderOption('age', 'senior', this)" class="finder-opt-age p-3 rounded-xl border-2 border-slate-200 text-left hover:border-busan-400 transition">
+                            <span class="block font-bold text-sm text-slate-800">만 65세 이상</span>
+                            <span class="text-xs text-slate-500">노년기 등록장애인</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 질문 2: 장애 유형 -->
+                <div>
+                    <label class="block text-sm font-extrabold text-slate-800 mb-2.5">
+                        2. 등록된 장애 유형을 선택해 주세요.
+                    </label>
+                    <div class="grid grid-cols-2 gap-2.5" id="finderDisabilityGroup">
+                        <button type="button" data-val="developmental" onclick="selectFinderOption('disability', 'developmental', this)" class="finder-opt-dis p-3 rounded-xl border-2 border-slate-200 text-left hover:border-busan-400 transition">
+                            <span class="block font-bold text-sm text-slate-800">지적·자폐성 (발달)</span>
+                            <span class="text-xs text-slate-500">발달장애 당사자 및 가족</span>
+                        </button>
+                        <button type="button" data-val="physical" onclick="selectFinderOption('disability', 'physical', this)" class="finder-opt-dis p-3 rounded-xl border-2 border-slate-200 text-left hover:border-busan-400 transition">
+                            <span class="block font-bold text-sm text-slate-800">지체·뇌병변</span>
+                            <span class="text-xs text-slate-500">보행 및 신체적 장애</span>
+                        </button>
+                        <button type="button" data-val="sensory" onclick="selectFinderOption('disability', 'sensory', this)" class="finder-opt-dis p-3 rounded-xl border-2 border-slate-200 text-left hover:border-busan-400 transition">
+                            <span class="block font-bold text-sm text-slate-800">시각·청각·언어</span>
+                            <span class="text-xs text-slate-500">감각 및 의사소통 장애</span>
+                        </button>
+                        <button type="button" data-val="all" onclick="selectFinderOption('disability', 'all', this)" class="finder-opt-dis p-3 rounded-xl border-2 border-busan-600 bg-busan-50 text-left transition">
+                            <span class="block font-bold text-sm text-busan-900">기타 장애 / 전체 보기</span>
+                            <span class="text-xs text-busan-700">모든 등록장애인 대상 포함</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 질문 3: 소득 조건 -->
+                <div>
+                    <label class="block text-sm font-extrabold text-slate-800 mb-2.5">
+                        3. 가구 소득 수준은 어디에 해당하나요?
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="finderIncomeGroup">
+                        <button type="button" data-val="low" onclick="selectFinderOption('income', 'low', this)" class="finder-opt-inc p-3 rounded-xl border-2 border-slate-200 text-left hover:border-busan-400 transition">
+                            <span class="block font-bold text-sm text-slate-800">기초수급·차상위</span>
+                            <span class="text-xs text-slate-500">중위소득 50~70% 이하</span>
+                        </button>
+                        <button type="button" data-val="mid" onclick="selectFinderOption('income', 'mid', this)" class="finder-opt-inc p-3 rounded-xl border-2 border-slate-200 text-left hover:border-busan-400 transition">
+                            <span class="block font-bold text-sm text-slate-800">중위소득 180% 이하</span>
+                            <span class="text-xs text-slate-500">중위 120%~180% 구간</span>
+                        </button>
+                        <button type="button" data-val="any" onclick="selectFinderOption('income', 'any', this)" class="finder-opt-inc p-3 rounded-xl border-2 border-busan-600 bg-busan-50 text-left transition">
+                            <span class="block font-bold text-sm text-busan-900">소득 무관 / 잘 모름</span>
+                            <span class="text-xs text-busan-700">소득 제한 없는 사업 포함</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 하단 실행 버튼 -->
+            <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex items-center justify-between gap-3">
+                <button type="button" onclick="closeFinderModal()" class="px-4 py-2.5 rounded-xl text-slate-600 hover:bg-slate-200 font-bold text-sm transition">
+                    취소
+                </button>
+                <button type="button" onclick="runDiagnostic()" class="flex-1 sm:flex-initial px-6 py-3 rounded-xl bg-gradient-to-r from-busan-600 to-mint-600 hover:from-busan-700 hover:to-mint-700 text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+                    <i data-lucide="search-check" class="w-4 h-4"></i>
+                    <span>맞춤 바우처 결과 보기</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript 애플리케이션 로직 -->
+    <script>
+        // 17개 장애인 바우처 통합 데이터
+        const vouchersData = [
+            {
+                id: 1,
+                name: "장애인활동지원",
+                category: "전자바우처",
+                categoryDetail: "사회서비스 전자바우처",
+                user: "본인",
+                age: "만 6~65세 미만",
+                disability: "등록장애인 (종합조사 42점 이상)",
+                income: "소득 무관(본인부담 차등, 기초수급 면제), 장기요양 수급 원칙 제외",
+                support: "구간별 월 60~480시간 (활동·목욕·간호)",
+                agency: "복지부, 주민센터, 국민연금공단",
+                phones: ["129", "1355"],
+                websites: ["ableservice.or.kr", "bokjiro.go.kr"],
+                method: "방문, 복지로",
+                busan: "가능 (전 구·군)",
+                tags: ["아동·청소년", "성인", "소득무관"],
+                diagAge: ["child", "youth", "adult"],
+                diagDisability: ["developmental", "physical", "sensory", "all"],
+                diagIncome: ["low", "mid", "any"]
+            },
+            {
+                id: 2,
+                name: "발달재활서비스",
+                category: "전자바우처",
+                categoryDetail: "사회서비스 전자바우처",
+                user: "장애 아동",
+                age: "만 18세 미만 (재학 시 20세)",
+                disability: "뇌병변·지적·자폐성·청각·언어·시각장애",
+                income: "기준중위소득 180% 이하 (만 9세 미만 영유아 의사진단서 대체)",
+                support: "소득별 차등 지원 월 최대 25만 원",
+                agency: "복지부, 읍·면·동 주민센터",
+                phones: ["129", "1566-3232"],
+                websites: ["socialservice.or.kr", "bokjiro.go.kr"],
+                method: "방문, 복지로",
+                busan: "가능 (전 구·군)",
+                tags: ["아동·청소년"],
+                diagAge: ["child", "youth"],
+                diagDisability: ["developmental", "physical", "sensory", "all"],
+                diagIncome: ["low", "mid"]
+            },
+            {
+                id: 3,
+                name: "발달장애인 주간활동서비스",
+                category: "전자바우처",
+                categoryDetail: "사회서비스 전자바우처",
+                user: "성인 발달장애인",
+                age: "만 18~65세 미만",
+                disability: "등록 지적·자폐성 장애인",
+                income: "소득 무관(본인부담 없음), 취업자·주간보호·거주시설 이용 제외",
+                support: "기본 월 132시간 / 확장 월 176시간",
+                agency: "복지부, 읍·면·동 주민센터",
+                phones: ["129", "1522-2882"],
+                websites: ["socialservice.or.kr", "broso.or.kr"],
+                method: "방문 (주민센터)",
+                busan: "가능 (전 구·군)",
+                tags: ["성인", "소득무관"],
+                diagAge: ["adult"],
+                diagDisability: ["developmental", "all"],
+                diagIncome: ["low", "mid", "any"]
+            },
+            {
+                id: 4,
+                name: "청소년발달장애인 방과후활동",
+                category: "전자바우처",
+                categoryDetail: "사회서비스 전자바우처",
+                user: "청소년 발달장애인",
+                age: "만 6~18세 미만",
+                disability: "등록 지적·자폐성 장애인",
+                income: "소득 무관(본인부담 없음), 초·중·고 재학생 및 학교 밖 청소년",
+                support: "월 66시간 (방과 후 돌봄·여가)",
+                agency: "복지부, 읍·면·동 주민센터",
+                phones: ["129", "1522-2882"],
+                websites: ["socialservice.or.kr", "broso.or.kr"],
+                method: "방문 (주민센터)",
+                busan: "가능 (전 구·군)",
+                tags: ["아동·청소년", "소득무관"],
+                diagAge: ["child", "youth"],
+                diagDisability: ["developmental", "all"],
+                diagIncome: ["low", "mid", "any"]
+            },
+            {
+                id: 5,
+                name: "발달장애인 부모상담지원사업",
+                category: "전자바우처",
+                categoryDetail: "사회서비스 전자바우처",
+                user: "지적·자폐성 부모·보호자",
+                age: "연령 제한 없음",
+                disability: "지적·자폐성 자녀를 둔 부모·보호자",
+                income: "기준중위소득 180% 이하 (지자체별 지역자율형 기준 적용)",
+                support: "월 16만 원 × 12개월 (심리·정서 상담)",
+                agency: "복지부, 읍·면·동 주민센터",
+                phones: ["129", "1566-3232"],
+                websites: ["socialservice.or.kr"],
+                method: "방문 (주민센터)",
+                busan: "가능 (구·군 확인)",
+                tags: ["부모·가족", "성인"],
+                diagAge: ["child", "youth", "adult", "senior"],
+                diagDisability: ["developmental", "all"],
+                diagIncome: ["low", "mid"]
+            },
+            {
+                id: 6,
+                name: "최중증 발달장애인 통합돌봄",
+                category: "전자바우처",
+                categoryDetail: "사회서비스 전자바우처",
+                user: "본인",
+                age: "만 18~65세 미만",
+                disability: "지적·자폐성 중 도전행동 심한 자",
+                income: "소득 무관(본인부담 없음), 통합돌봄서비스 선정기준 충족자",
+                support: "주간(그룹/개별) 176시간 / 24시간 개별 730시간",
+                agency: "복지부, 부산발달장애인지원센터",
+                phones: ["129", "1522-2882"],
+                websites: ["broso.or.kr", "socialservice.or.kr"],
+                method: "방문 (주민센터)",
+                busan: "가능 (전 구·군)",
+                tags: ["성인", "소득무관"],
+                diagAge: ["adult"],
+                diagDisability: ["developmental", "all"],
+                diagIncome: ["low", "mid", "any"]
+            },
+            {
+                id: 7,
+                name: "언어발달지원사업",
+                category: "전자바우처",
+                categoryDetail: "사회서비스 전자바우처",
+                user: "장애인의 비장애 자녀",
+                age: "만 12세 미만",
+                disability: "부·모(조손가정 조부모) 시·청·언·지·자·뇌 장애",
+                income: "기준중위소득 120% 이하 (한쪽 부모 장애 가정 포함)",
+                support: "소득별 차등 지원 월 최대 22만 원",
+                agency: "복지부, 읍·면·동 주민센터",
+                phones: ["129", "1566-3232"],
+                websites: ["socialservice.or.kr", "bokjiro.go.kr"],
+                method: "방문, 복지로",
+                busan: "가능 (전 구·군)",
+                tags: ["아동·청소년", "부모·가족"],
+                diagAge: ["child", "adult"],
+                diagDisability: ["developmental", "physical", "sensory", "all"],
+                diagIncome: ["low", "mid"]
+            },
+            {
+                id: 8,
+                name: "가사·간병 방문지원",
+                category: "전자바우처",
+                categoryDetail: "사회서비스 전자바우처",
+                user: "본인",
+                age: "만 65세 미만",
+                disability: "심한(구 1~3급) 등록장애인",
+                income: "기준중위소득 70% 이하, 활동지원 미이용자(중증질환 한부모 포함)",
+                support: "월 24시간 또는 월 27시간 방문돌봄",
+                agency: "복지부, 읍·면·동 주민센터",
+                phones: ["129", "1566-3232"],
+                websites: ["socialservice.or.kr", "bokjiro.go.kr"],
+                method: "방문, 복지로",
+                busan: "가능 (전 구·군)",
+                tags: ["성인"],
+                diagAge: ["child", "youth", "adult"],
+                diagDisability: ["developmental", "physical", "sensory", "all"],
+                diagIncome: ["low"]
+            },
+            {
+                id: 9,
+                name: "시각장애인 안마서비스",
+                category: "전자바우처",
+                categoryDetail: "사회서비스 전자바우처",
+                user: "노인 및 지체·뇌병변 장애인",
+                age: "만 60세 이상 (지체·뇌병변 등록장애인은 연령 무관)",
+                disability: "[이용] 지체·뇌병변 등 / [제공] 시각 안마사",
+                income: "기준중위소득 140% 이하 또는 기초연금수급자(근골격·신경·순환 질환)",
+                support: "월 4회 (주 1회) 안마 서비스",
+                agency: "복지부, 읍·면·동 주민센터",
+                phones: ["129", "1566-3232"],
+                websites: ["socialservice.or.kr"],
+                method: "방문 (주민센터)",
+                busan: "가능 (전 구·군)",
+                tags: ["성인"],
+                diagAge: ["adult", "senior"],
+                diagDisability: ["physical", "all"],
+                diagIncome: ["low", "mid"]
+            },
+            {
+                id: 10,
+                name: "장애아가족 양육지원",
+                category: "전자바우처",
+                categoryDetail: "사회서비스 전자바우처",
+                user: "장애 아동 및 가족",
+                age: "만 18세 미만",
+                disability: "심한(구 1~3급) 등록장애아동",
+                income: "기준중위소득 120% 이하(초과 시 본인부담 40%), 활동지원 중복 불가",
+                support: "연 1,080시간 이내 파견돌봄·휴식지원",
+                agency: "복지부, 부산장애인부모회",
+                phones: ["129", "051-503-0420"],
+                websites: ["bokjiro.go.kr"],
+                method: "방문 (주민센터)",
+                busan: "가능 (전 구·군)",
+                tags: ["아동·청소년", "부모·가족"],
+                diagAge: ["child", "youth"],
+                diagDisability: ["developmental", "physical", "sensory", "all"],
+                diagIncome: ["low", "mid", "any"]
+            },
+            {
+                id: 11,
+                name: "아이돌봄서비스",
+                category: "타부처·지자체",
+                categoryDetail: "타부처·지자체",
+                user: "아동",
+                age: "생후 3개월~만 12세",
+                disability: "장애부모 또는 장애아동 가정",
+                income: "소득수준별 정부지원 비율 차등, 장애부모·장애아동 가정 우선 제공",
+                support: "연 960시간 이내 (중증장애아동 1,080시간)",
+                agency: "여가부, 부산아이돌봄광역센터",
+                phones: ["1577-2514"],
+                websites: ["idolbom.go.kr", "bokjiro.go.kr"],
+                method: "방문, 복지로",
+                busan: "가능 (전 구·군)",
+                tags: ["아동·청소년", "부모·가족"],
+                diagAge: ["child", "adult"],
+                diagDisability: ["developmental", "physical", "sensory", "all"],
+                diagIncome: ["low", "mid", "any"]
+            },
+            {
+                id: 12,
+                name: "통합문화이용권 (문화누리)",
+                category: "타부처·지자체",
+                categoryDetail: "타부처·지자체",
+                user: "본인",
+                age: "만 6세 이상",
+                disability: "장애 여부 무관 (수급자격 충족 시)",
+                income: "기초생활수급자 및 차상위계층 (세대원별 개별 카드 발급)",
+                support: "연 13만 원 (문화·여행·체육)",
+                agency: "문체부, 부산문화재단",
+                phones: ["1544-3412"],
+                websites: ["mnuri.kr"],
+                method: "방문, 온라인, 앱",
+                busan: "가능 (전 구·군)",
+                tags: ["아동·청소년", "성인"],
+                diagAge: ["child", "youth", "adult", "senior"],
+                diagDisability: ["developmental", "physical", "sensory", "all"],
+                diagIncome: ["low"]
+            },
+            {
+                id: 13,
+                name: "교통약자 바우처택시",
+                category: "타부처·지자체",
+                categoryDetail: "타부처·지자체",
+                user: "본인",
+                age: "지자체별 상이",
+                disability: "보행상 장애가 있는 심한 장애인 등",
+                income: "부산교통약자이동지원센터(두리발) 등록 비휠체어 중증장애인 등",
+                support: "월 한도 내 요금 할인 (시내버스 요금 수준)",
+                agency: "부산시, 부산시설공단(두리발)",
+                phones: ["051-466-2280", "1555-1114"],
+                websites: ["duribal.bisco.or.kr"],
+                method: "방문, 우편, 온라인",
+                busan: "가능 (부산 운영)",
+                tags: ["성인", "소득무관"],
+                diagAge: ["child", "youth", "adult", "senior"],
+                diagDisability: ["physical", "sensory", "developmental", "all"],
+                diagIncome: ["low", "mid", "any"]
+            },
+            {
+                id: 14,
+                name: "에너지바우처",
+                category: "타부처·지자체",
+                categoryDetail: "타부처·지자체",
+                user: "세대",
+                age: "세대원 조건 충족 시",
+                disability: "세대원 중 등록장애인 포함 가구",
+                income: "기초생활수급자(생계·의료·주거·교육) 중 장애인·노인·영유아 포함 세대",
+                support: "세대원 수별 차등 연간 냉·난방비 지원",
+                agency: "산업부, 읍·면·동 주민센터",
+                phones: ["1600-3190"],
+                websites: ["energyv.or.kr", "bokjiro.go.kr"],
+                method: "방문, 복지로",
+                busan: "가능 (전 구·군)",
+                tags: ["부모·가족"],
+                diagAge: ["child", "youth", "adult", "senior"],
+                diagDisability: ["developmental", "physical", "sensory", "all"],
+                diagIncome: ["low"]
+            },
+            {
+                id: 15,
+                name: "장애인 스포츠강좌이용권",
+                category: "체육·교육·기타",
+                categoryDetail: "체육 (문체부)",
+                user: "본인",
+                age: "만 5~69세 이하",
+                disability: "모든 등록장애인",
+                income: "소득 무관 (기초생활수급자·차상위계층 우선 선발)",
+                support: "월 최대 11만 원 가맹 체육시설 수강료",
+                agency: "문체부, 국민체육진흥공단",
+                phones: ["02-410-1298"],
+                websites: ["dvoucher.kspo.or.kr"],
+                method: "온라인, 주민센터",
+                busan: "가능 (전 구·군)",
+                tags: ["아동·청소년", "성인", "소득무관"],
+                diagAge: ["child", "youth", "adult", "senior"],
+                diagDisability: ["developmental", "physical", "sensory", "all"],
+                diagIncome: ["low", "mid", "any"]
+            },
+            {
+                id: 16,
+                name: "장애인 평생교육이용권",
+                category: "체육·교육·기타",
+                categoryDetail: "교육 (교육부)",
+                user: "본인",
+                age: "만 19세 이상",
+                disability: "모든 등록장애인",
+                income: "소득 무관 (기초생활수급자·차상위계층 우선 지원)",
+                support: "연 35만 원 평생교육 강좌·교재비",
+                agency: "교육부, 국가평생교육진흥원",
+                phones: ["1600-3005"],
+                websites: ["lllcard.kr"],
+                method: "온라인, 보조금24",
+                busan: "가능 (전 구·군)",
+                tags: ["성인", "소득무관"],
+                diagAge: ["adult", "senior"],
+                diagDisability: ["developmental", "physical", "sensory", "all"],
+                diagIncome: ["low", "mid", "any"]
+            },
+            {
+                id: 17,
+                name: "여성장애인 교육지원사업",
+                category: "체육·교육·기타",
+                categoryDetail: "기타 (여가부)",
+                user: "여성 장애인 본인",
+                age: "만 18세 이상",
+                disability: "모든 여성 등록장애인",
+                income: "소득 무관 (저소득·미취업 여성장애인 우선 선발)",
+                support: "기초문해·검정고시·사회활동 역량 교육",
+                agency: "여가부, 부산지역 수행기관",
+                phones: ["129", "051-120"],
+                websites: ["mogef.go.kr"],
+                method: "수행기관 방문, 전화",
+                busan: "가능 (부산 기관)",
+                tags: ["성인", "소득무관"],
+                diagAge: ["adult", "senior"],
+                diagDisability: ["developmental", "physical", "sensory", "all"],
+                diagIncome: ["low", "mid", "any"]
+            }
+        ];
+
+        // 앱 상태 관리
+        let state = {
+            searchQuery: "",
+            category: "all",
+            target: "all",
+            isLargeText: false,
+            diagnosticMode: false,
+            finder: {
+                age: "adult",
+                disability: "all",
+                income: "any"
+            }
+        };
+
+        // 초기화
+        document.addEventListener("DOMContentLoaded", () => {
+            renderVouchers(vouchersData);
+            lucide.createIcons();
+        });
+
+        // 글자 크기 확대/축소 토글
+        function toggleFontSize() {
+            state.isLargeText = !state.isLargeText;
+            const htmlEl = document.documentElement;
+            const labelEl = document.getElementById("fontToggleLabel");
+            
+            if (state.isLargeText) {
+                htmlEl.classList.add("large-text");
+                labelEl.textContent = "글자 보통";
+            } else {
+                htmlEl.classList.remove("large-text");
+                labelEl.textContent = "글자 크게";
+            }
+        }
+
+        // 구분 필터 설정
+        function setCategoryFilter(cat) {
+            state.category = cat;
+            document.querySelectorAll(".cat-btn").forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = "cat-btn active px-3.5 py-2 rounded-xl text-sm font-bold bg-busan-700 text-white shadow-sm transition";
+                } else {
+                    btn.className = "cat-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition";
+                }
+            });
+            applyFilters();
+        }
+
+        // 대상 필터 설정
+        function setTargetFilter(target) {
+            state.target = target;
+            document.querySelectorAll(".target-btn").forEach(btn => {
+                if (btn.dataset.target === target) {
+                    btn.className = "target-btn active px-3.5 py-1.5 rounded-xl text-sm font-bold bg-mint-600 text-white shadow-sm transition";
+                } else {
+                    btn.className = "target-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition";
+                }
+            });
+            applyFilters();
+        }
+
+        // 검색어 초기화
+        function clearSearch() {
+            const input = document.getElementById("searchInput");
+            input.value = "";
+            state.searchQuery = "";
+            document.getElementById("clearSearchBtn").classList.add("hidden");
+            applyFilters();
+            input.focus();
+        }
+
+        // 전체 필터 초기화
+        function resetAllFilters() {
+            state.searchQuery = "";
+            state.category = "all";
+            state.target = "all";
+            state.diagnosticMode = false;
+
+            document.getElementById("searchInput").value = "";
+            document.getElementById("clearSearchBtn").classList.add("hidden");
+            document.getElementById("diagnosticBanner").classList.add("hidden");
+            document.getElementById("standardFilters").classList.remove("hidden");
+
+            setCategoryFilter("all");
+            setTargetFilter("all");
+        }
+
+        // 필터링 및 렌더링 실행
+        function applyFilters() {
+            const inputVal = document.getElementById("searchInput").value.trim();
+            state.searchQuery = inputVal.toLowerCase();
+
+            const clearBtn = document.getElementById("clearSearchBtn");
+            if (inputVal.length > 0) {
+                clearBtn.classList.remove("hidden");
+            } else {
+                clearBtn.classList.add("hidden");
+            }
+
+            let filtered = vouchersData.filter(item => {
+                // 맞춤 진단 모드일 때
+                if (state.diagnosticMode) {
+                    const matchAge = item.diagAge.includes(state.finder.age);
+                    const matchDis = item.diagDisability.includes(state.finder.disability);
+                    const matchInc = item.diagIncome.includes(state.finder.income);
+                    if (!matchAge || !matchDis || !matchInc) return false;
+                } else {
+                    // 일반 필터 모드
+                    if (state.category !== "all" && item.category !== state.category) {
+                        return false;
+                    }
+                    if (state.target !== "all" && !item.tags.includes(state.target)) {
+                        return false;
+                    }
+                }
+
+                // 키워드 검색
+                if (state.searchQuery) {
+                    const searchableText = [
+                        item.name,
+                        item.categoryDetail,
+                        item.user,
+                        item.age,
+                        item.disability,
+                        item.income,
+                        item.support,
+                        item.agency,
+                        item.method
+                    ].join(" ").toLowerCase();
+
+                    return searchableText.includes(state.searchQuery);
+                }
+
+                return true;
+            });
+
+            renderVouchers(filtered);
+        }
+
+        // 구분별 뱃지 스타일 반환
+        function getBadgeStyle(category) {
+            switch (category) {
+                case "전자바우처":
+                    return "bg-busan-100 text-busan-800 border-busan-200";
+                case "타부처·지자체":
+                    return "bg-mint-100 text-mint-800 border-mint-200";
+                default:
+                    return "bg-indigo-100 text-indigo-800 border-indigo-200";
+            }
+        }
+
+        // 카드 리스트 렌더링
+        function renderVouchers(list) {
+            const grid = document.getElementById("voucherGrid");
+            const emptyState = document.getElementById("emptyState");
+            const countEl = document.getElementById("resultCount");
+
+            countEl.textContent = list.length;
+
+            if (list.length === 0) {
+                grid.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                return;
+            }
+
+            emptyState.classList.add("hidden");
+
+            grid.innerHTML = list.map(item => {
+                const badgeClass = getBadgeStyle(item.category);
+                const primaryPhone = item.phones[0];
+                const primarySite = item.websites[0];
+
+                return `
+                <article class="bg-white rounded-2xl border border-slate-200 hover:border-busan-400 shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden group">
+                    <!-- 카드 상단 클릭 영역 (상세 모달 열기) -->
+                    <div onclick="openDetailModal(${item.id})" class="p-5 cursor-pointer flex-grow flex flex-col justify-between">
+                        <div>
+                            <!-- 뱃지 행 -->
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-lg border ${badgeClass}">
+                                    ${item.categoryDetail}
+                                </span>
+                                <span class="text-xs font-semibold text-mint-700 bg-mint-50 px-2 py-0.5 rounded-md flex items-center gap-1">
+                                    <i data-lucide="check" class="w-3 h-3"></i> 부산 ${item.busan.replace("가능 ", "")}
+                                </span>
+                            </div>
+
+                            <!-- 바우처명 -->
+                            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 group-hover:text-busan-700 transition mb-2 leading-snug">
+                                ${item.name}
+                            </h3>
+
+                            <!-- 핵심 지원내용 박스 -->
+                            <div class="bg-slate-50 group-hover:bg-busan-50/60 rounded-xl p-3 mb-3.5 border border-slate-100 transition">
+                                <span class="text-[11px] font-bold text-slate-500 block mb-0.5">지원내용·한도</span>
+                                <p class="text-sm sm:text-base font-extrabold text-busan-800 leading-snug">
+                                    ${item.support}
+                                </p>
+                            </div>
+
+                            <!-- 요약 대상 정보 -->
+                            <ul class="space-y-1.5 text-xs sm:text-sm text-slate-600">
+                                <li class="flex items-start gap-2">
+                                    <span class="font-bold text-slate-500 shrink-0 w-16">실제이용</span>
+                                    <span class="font-semibold text-slate-800">${item.user}</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="font-bold text-slate-500 shrink-0 w-16">연령·대상</span>
+                                    <span class="line-clamp-1">${item.age} / ${item.disability}</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="font-bold text-slate-500 shrink-0 w-16">신청방법</span>
+                                    <span class="text-mint-700 font-semibold">${item.method}</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-busan-600">
+                            <span>자격·소득기준 상세보기</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                        </div>
+                    </div>
+
+                    <!-- 카드 하단 원클릭 액션 버튼 (전화 / 홈페이지) -->
+                    <div class="bg-slate-50 px-4 py-3 border-t border-slate-200/80 grid grid-cols-2 gap-2">
+                        <a href="tel:${primaryPhone}" onclick="event.stopPropagation()"
+                            class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-white hover:bg-mint-50 text-slate-800 hover:text-mint-700 border border-slate-200 hover:border-mint-300 font-bold text-xs sm:text-sm transition shadow-2xs">
+                            <i data-lucide="phone" class="w-3.5 h-3.5 text-mint-600 shrink-0"></i>
+                            <span class="truncate">${primaryPhone}</span>
+                        </a>
+                        <a href="https://${primarySite}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                            class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-white hover:bg-busan-50 text-slate-800 hover:text-busan-700 border border-slate-200 hover:border-busan-300 font-bold text-xs sm:text-sm transition shadow-2xs">
+                            <i data-lucide="globe" class="w-3.5 h-3.5 text-busan-600 shrink-0"></i>
+                            <span class="truncate">홈페이지</span>
+                        </a>
+                    </div>
+                </article>
+                `;
+            }).join("");
+
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 상세 모달 제어
+        // ==========================================
+        function openDetailModal(id) {
+            const item = vouchersData.find(v => v.id === id);
+            if (!item) return;
+
+            document.getElementById("modalCategory").textContent = item.categoryDetail;
+            document.getElementById("modalTitle").textContent = item.name;
+            document.getElementById("modalSupport").textContent = item.support;
+            document.getElementById("modalUser").textContent = item.user;
+            document.getElementById("modalAge").textContent = item.age;
+            document.getElementById("modalDisability").textContent = item.disability;
+            document.getElementById("modalIncome").textContent = item.income;
+            document.getElementById("modalMethod").textContent = item.method;
+            document.getElementById("modalBusanDetail").textContent = item.busan;
+            document.getElementById("modalAgency").textContent = item.agency;
+
+            // 전화 및 홈페이지 링크 버튼 생성
+            const linksContainer = document.getElementById("modalActionLinks");
+            let linksHtml = "";
+
+            item.phones.forEach(phone => {
+                linksHtml += `
+                    <a href="tel:${phone}" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-mint-600 hover:bg-mint-700 text-white font-bold text-sm shadow-sm transition">
+                        <i data-lucide="phone-call" class="w-4 h-4"></i>
+                        <span>전화 상담 (${phone})</span>
+                    </a>
+                `;
+            });
+
+            item.websites.forEach(site => {
+                linksHtml += `
+                    <a href="https://${site}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-busan-600 hover:bg-busan-700 text-white font-bold text-sm shadow-sm transition">
+                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                        <span class="truncate">${site}</span>
+                    </a>
+                `;
+            });
+
+            linksContainer.innerHTML = linksHtml;
+
+            const modal = document.getElementById("detailModal");
+            modal.classList.remove("hidden");
+            document.body.style.overflow = "hidden";
+            lucide.createIcons();
+        }
+
+        function closeDetailModal() {
+            document.getElementById("detailModal").classList.add("hidden");
+            document.body.style.overflow = "";
+        }
+
+        // ==========================================
+        // 맞춤 바우처 간편 찾기(진단) 모달 제어
+        // ==========================================
+        function openFinderModal() {
+            document.getElementById("finderModal").classList.remove("hidden");
+            document.body.style.overflow = "hidden";
+            lucide.createIcons();
+        }
+
+        function closeFinderModal() {
+            document.getElementById("finderModal").classList.add("hidden");
+            document.body.style.overflow = "";
+        }
+
+        function selectFinderOption(type, value, btnEl) {
+            state.finder[type] = value;
+
+            let groupSelector = "";
+            if (type === "age") groupSelector = ".finder-opt-age";
+            if (type === "disability") groupSelector = ".finder-opt-dis";
+            if (type === "income") groupSelector = ".finder-opt-inc";
+
+            document.querySelectorAll(groupSelector).forEach(btn => {
+                const titleSpan = btn.querySelector("span:first-child");
+                const subSpan = btn.querySelector("span:last-child");
+                if (btn === btnEl) {
+                    btn.className = `${groupSelector.replace('.', '')} p-3 rounded-xl border-2 border-busan-600 bg-busan-50 text-left transition`;
+                    titleSpan.className = "block font-bold text-sm text-busan-900";
+                    subSpan.className = "text-xs text-busan-700";
+                } else {
+                    btn.className = `${groupSelector.replace('.', '')} p-3 rounded-xl border-2 border-slate-200 text-left hover:border-busan-400 transition`;
+                    titleSpan.className = "block font-bold text-sm text-slate-800";
+                    subSpan.className = "text-xs text-slate-500";
+                }
+            });
+        }
+
+        function runDiagnostic() {
+            state.diagnosticMode = true;
+            closeFinderModal();
+
+            // 선택 조건 텍스트 변환
+            const ageLabels = {
+                child: "아동(만 12세 이하)",
+                youth: "청소년(만 13~18세)",
+                adult: "성인(만 19~64세)",
+                senior: "만 65세 이상"
+            };
+            const disLabels = {
+                developmental: "지적·자폐성",
+                physical: "지체·뇌병변",
+                sensory: "시각·청각·언어",
+                all: "전체 장애유형"
+            };
+            const incLabels = {
+                low: "기초수급·차상위",
+                mid: "중위소득 180% 이하",
+                any: "소득 무관/전체"
+            };
+
+            const summaryText = `${ageLabels[state.finder.age]} · ${disLabels[state.finder.disability]} · ${incLabels[state.finder.income]}`;
+            document.getElementById("diagnosticTags").textContent = summaryText;
+
+            document.getElementById("diagnosticBanner").classList.remove("hidden");
+            document.getElementById("standardFilters").classList.add("hidden");
+
+            applyFilters();
+            document.getElementById("diagnosticBanner").scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        function clearDiagnostic() {
+            state.diagnosticMode = false;
+            document.getElementById("diagnosticBanner").classList.add("hidden");
+            document.getElementById("standardFilters").classList.remove("hidden");
+            applyFilters();
+        }
+
+        // 모달 바깥 영역 클릭 시 닫기 & ESC 키 지원
+        window.addEventListener("click", (e) => {
+            const detailModal = document.getElementById("detailModal");
+            const finderModal = document.getElementById("finderModal");
+            if (e.target === detailModal) closeDetailModal();
+            if (e.target === finderModal) closeFinderModal();
+        });
+
+        window.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                closeDetailModal();
+                closeFinderModal();
+            }
+        });
+    </script>
+</body>
+</html>
